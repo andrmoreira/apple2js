@@ -45,6 +45,7 @@ let shaderTimeTotal = 0;
 const CPU_HZ = 1022727;
 
 window.resetEmu = () => {
+    video.showCursor=true;
     if (typeof cpu.cpuReset === 'function')
         cpu.cpuReset();
     else
@@ -55,6 +56,8 @@ window.resetEmu = () => {
 let powered = false;
 
 window.setPower = (on) => {
+    video.showCursor=false;
+    const wasPowered = powered;
     powered = on;
     if (!on) {
         mem.ram.fill(0, 0, 0xC000);
@@ -74,9 +77,13 @@ window.setPower = (on) => {
             } catch(e) {}
         }
     } else {
+        if (!wasPowered) {
+            mem.powerOn();
+        }
         if (rom) {
             const buf = rom instanceof Uint8Array ? rom : new Uint8Array(rom);
             bootImage(buf);
+            video.render();
         } else {
             window.resetEmu();
         }

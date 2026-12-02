@@ -14,6 +14,7 @@ export class Video {
         this.page=1;
         this.isGR=false;
         this.flashOn=true;
+        this.showCursor=false;
         setInterval(() => { this.flashOn = !this.flashOn; }, 250);
 
         this.ctx.fillStyle = "#000";
@@ -67,8 +68,7 @@ export class Video {
             for (let col=0; col < 40; col++) {
                 const addr = base + this.textOffset(row, col);
                 const raw = this.readMem(addr);
-                if (raw === 0) continue;
-    
+ 
                 // 0x00-0x3F inverse
                 // 0x40-0x7F flash
                 // 0x80-0xFF normal
@@ -113,7 +113,7 @@ export class Video {
         }
         
         const { x: cursorX, y: cursorY } = this.getCursor();
-        if (this.flashOn) {
+        if (this.showCursor && this.flashOn) {
             const px = cursorX * 14;
             const py = cursorY * 16;
             this.ctx.fillStyle = "#FFF";
@@ -175,7 +175,7 @@ export class Video {
         }
         
         const { x: cursorX, y: cursorY } = this.getCursor();
-        if (this.flashOn && cursorY >= 20) {
+        if (this.showCursor && this.flashOn && cursorY >= 20) {
             const px = cursorX * 14;
             const py = (cursorY - 20) * 16 + 320;
             this.ctx.fillStyle = YUV_WHITE;

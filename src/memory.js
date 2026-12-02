@@ -1,10 +1,28 @@
 export class Memory {
     constructor() {
         this.ram = new Uint8Array(0x10000);
-        
+
         this.ioRead=null; // C000-C0FF read hook
         this.ioWrite=null; // C000-C0FF write hook
-    }     
+        this.powerOn();
+    }
+
+    powerOn() {
+        for (let idx=0; idx < 0xC000; idx++) {
+            this.ram[idx] = (idx & 0x02) ? 0x00 : 0xFF;
+        }
+
+        for (let idx=0; idx < 0xC000; idx += 0x200) {
+            this.ram[idx + 0x28]=this.garbage();
+            this.ram[idx + 0x29]=this.garbage();
+            this.ram[idx + 0x68]=this.garbage();
+            this.ram[idx + 0x69]=this.garbage();
+        }
+    }
+
+    garbage() {
+        return (Math.random() * 0x100) & 0xFF;
+    }
     
     readb(addr) {
         addr &= 0xFFFF;
