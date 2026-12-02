@@ -5,6 +5,7 @@ import {CPU6502} from './submodules/cpu6502/cpu.js';
 import {Memory} from './src/memory.js';
 import {rom} from './src/rom.js';
 import {mountKeyboard} from './src/keyboard.js';
+import {DiskII} from './src/disk2.js';
 
 mountKeyboard('#keyboard');
 
@@ -14,6 +15,18 @@ const bus = new Bus(mem);
 const video = new Video(canvas, bus);
 const speaker = new Speaker();
 const cpu = new CPU6502(mem);
+const disk2 = new DiskII(mem, bus, {
+    driveLight: (driveNumber, on) => {
+        const drive = document.getElementById(`drive${driveNumber}`);
+
+        if (drive) {
+            drive.classList.toggle('active', on);
+            drive.classList.toggle('on', on);
+        }
+    }
+});
+
+window.disk2=disk2;
 
 let sv = null;
 let currentDecoder = "CANVAS_YUV";
@@ -105,44 +118,70 @@ window.addEventListener('keydown', (e) => {
 canvas.addEventListener('click', () => speaker.start());
 canvas.addEventListener('touchend', () => speaker.start());
 
-const input = document.getElementById('rom');
-document.getElementById('drive1').onclick = () => {
-    speaker.start();
-    input.click();
-};
+function connectDiskDrive(driveNumber)
+{
+    const drive = document.getElementById(`drive${driveNumber}`);
+    const fileInput = document.getElementById(`disk${driveNumber}-image`);
+
+    if (!drive || !fileInput) return;
+
+    drive.addEventListener('click', () => {
+        speaker.start();
+        fileInput.click();
+    });
+
+    fileInput.addEventListener('change', async (event) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        try {
+            const image = new Uint8Array(await file.arrayBuffer());
+            const info = disk2.mountDsk(driveNumber, image);
+
+            disk2.installRom();
+            drive.querySelector('.drive-text').textContent =
+                `Disk ${driveNumber}: ${file.name}`;
+        } catch (error) {}
+
+        fileInput.value = '';
+    });
+}
+
+connectDiskDrive(1);
+connectDiskDrive(2);
 
 function bootImage(buf)
 {
-    if (buf.length >= 4) {
-        const lo = buf[0] | (buf[1] << 8);
-        const len = buf[2] | (buf[3] << 8);
-        const availablePayload = buf.length - 4;
-        const loadEnd = lo + len;
-        const isBload =
-            len > 0 &&
-            len <= availablePayload &&
-            lo >= 0x0200 &&
-            loadEnd <= 0xC000;
-
-        if (isBload) {
-            for (let i=0; i<len; i++) {
-                mem.ram[lo+i] = buf[4+i];
-            }
-            
-            bus.write(0xC050, 0);
-            bus.write(0xC057, 0);
-            cpu.PC = lo;
-            if (cpu.SP !== undefined) {
-                cpu.SP = 0xFF;
-            }
-            if (cpu.A !== undefined) {
-                cpu.A = 0;
-                cpu.X = 0;
-                cpu.Y = 0;
-            }
-            return true;
-        }
-    }
+    //if (buf.length >= 4) {
+    //    const lo = buf[0] | (buf[1] << 8);
+    //    const len = buf[2] | (buf[3] << 8);
+    //    const availablePayload = buf.length - 4;
+    //    const loadEnd = lo + len;
+    //    const isBload =
+    //        len > 0 &&
+    //        len <= availablePayload &&
+    //        lo >= 0x0200 &&
+    //        loadEnd <= 0xC000;
+    //
+    //    if (isBload) {
+    //        for (let i=0; i<len; i++) {
+    //            mem.ram[lo+i] = buf[4+i];
+    //        }
+    //        
+    //        bus.write(0xC050, 0);
+    //        bus.write(0xC057, 0);
+    //        cpu.PC = lo;
+    //        if (cpu.SP !== undefined) {
+    //            cpu.SP = 0xFF;
+    //        }
+    //        if (cpu.A !== undefined) {
+    //            cpu.A = 0;
+    //            cpu.X = 0;
+    //            cpu.Y = 0;
+    //        }
+    //        return true;
+    //    }
+    //}
     if (buf.length === 12288) {
         mem.loadRom(buf, 0xD000);
     } else if (buf.length === 16384) {
@@ -150,16 +189,10 @@ function bootImage(buf)
     } else {
         return false;
     }
+    disk2.installRom();
     cpu.cpuInit();
     return true;
 }
-
-input.onchange = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const buf = new Uint8Array(await file.arrayBuffer());
-    bootImage(buf);
-};
 
 function frame() {
     if (powered) {
