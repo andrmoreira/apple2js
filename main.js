@@ -140,7 +140,7 @@ function connectDiskDrive(driveNumber)
 
             disk2.installRom();
             drive.querySelector('.drive-text').textContent =
-                `Disk ${driveNumber}: ${file.name}`;
+                `DiskII drive ${driveNumber}: ${file.name}`;
         } catch (error) {}
 
         fileInput.value = '';
