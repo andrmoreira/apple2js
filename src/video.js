@@ -92,21 +92,16 @@ export class Video {
                 const px = col * 14;
                 const py = row * 16;
     
-                // inverse background
-                if (mode === "inverse") {
-                    this.ctx.fillStyle = "#FFF";
-                    this.ctx.fillRect(px, py, 14, 16);
-                }
-    
-                for (let y=0; y < 7; y++) {
-                    for (let x=0; x < 5; x++) {
-                        const bitOn = (glyph[y] >> (4 - x)) & 1;
+                // inverse background & 7x8 char cell
+                for (let y=0; y < 8; y++) {
+                    const rowBits = y < 7 ? glyph[y] : 0;
+                    for (let x=0; x < 7; x++) {
+                        const bitOn = (x >= 1 && x <= 5) ? ((rowBits >> (5 - x)) & 1) : 0;
                         let on = bitOn;
                         if (mode === "inverse") on = !bitOn;
                         if (!on) continue;
-                        if (mode === "inverse") this.ctx.fillStyle = "#000";
-                        else this.ctx.fillStyle = "#FFF";
-                        this.ctx.fillRect(px + x * 2 + 2, py + y * 2, 2, 2);
+                        this.ctx.fillStyle = "#FFF";
+                        this.ctx.fillRect(px + x * 2, py + y * 2, 2, 2);
                     }
                 }
             }
