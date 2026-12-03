@@ -25,7 +25,7 @@ const LAYOUT = [
         ['U', 'U'],
         ['I', 'I'],
         ['O', 'O'],
-        ['P', 'P'],
+        ['P', '@'],
         ['REPT', 'REPT'],
         ['RETURN', 'RETURN']
     ],
