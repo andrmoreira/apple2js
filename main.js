@@ -159,36 +159,6 @@ connectDiskDrive(2);
 
 function bootImage(buf)
 {
-    //if (buf.length >= 4) {
-    //    const lo = buf[0] | (buf[1] << 8);
-    //    const len = buf[2] | (buf[3] << 8);
-    //    const availablePayload = buf.length - 4;
-    //    const loadEnd = lo + len;
-    //    const isBload =
-    //        len > 0 &&
-    //        len <= availablePayload &&
-    //        lo >= 0x0200 &&
-    //        loadEnd <= 0xC000;
-    //
-    //    if (isBload) {
-    //        for (let i=0; i<len; i++) {
-    //            mem.ram[lo+i] = buf[4+i];
-    //        }
-    //        
-    //        bus.write(0xC050, 0);
-    //        bus.write(0xC057, 0);
-    //        cpu.PC = lo;
-    //        if (cpu.SP !== undefined) {
-    //            cpu.SP = 0xFF;
-    //        }
-    //        if (cpu.A !== undefined) {
-    //            cpu.A = 0;
-    //            cpu.X = 0;
-    //            cpu.Y = 0;
-    //        }
-    //        return true;
-    //    }
-    //}
     if (buf.length === 12288) {
         mem.loadRom(buf, 0xD000);
     } else if (buf.length === 16384) {
@@ -322,7 +292,8 @@ async function init() {
     frame();
     requestAnimationFrame(shaderLoop);
     
-    window.setPower(true);
+    document.body.classList.add('power-off');
+    window.setPower(false);
 
     requestAnimationFrame(() => {
         requestAnimationFrame(() => {
