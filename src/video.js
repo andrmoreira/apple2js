@@ -60,6 +60,7 @@ export class Video {
     
     renderText() {
         const base = 0x0400;
+        const cursor = this.getCursor();
         // 40x24 text mode
         this.ctx.fillStyle = "#000";
         this.ctx.fillRect(0, 0, 560, 384);
@@ -67,6 +68,13 @@ export class Video {
         for (let row=0; row < 24; row++) {
             for (let col=0; col < 40; col++) {
                 const addr = base + this.textOffset(row, col);
+                
+                if (this.showCursor &&
+                        col === cursor.x &&
+                        row === cursor.y) {
+                    continue;
+                }
+
                 const raw = this.readMem(addr);
  
                 // 0x00-0x3F inverse
@@ -118,6 +126,7 @@ export class Video {
 
     renderTextMixed() {
         const base = 0x0400;
+        const cursor = this.getCursor();
         // 4x40 bottom mixed mode
         this.ctx.fillStyle = YUV_BLACK;
         this.ctx.fillRect(0, 320, 560, 64);
@@ -125,6 +134,13 @@ export class Video {
         for (let row=20; row < 24; row++) {
             for (let col=0; col < 40; col++) {
                 const addr = base + this.textOffset(row, col);
+                
+                if (this.showCursor &&
+                        col === cursor.x &&
+                        row === cursor.y) {
+                    continue;
+                }
+
                 const raw = this.readMem(addr);
                 if (raw === 0) continue;
     
