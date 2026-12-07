@@ -396,9 +396,15 @@ export class DiskII {
 
         const drive = this.drives[this.state.driveNo];
 
-        drive.track += PHASE_DELTA[drive.phase][phase] * 2;
-        drive.phase = phase;
+        const delta = PHASE_DELTA[drive.phase][phase];
+        
+        if (delta !== 0) {
+            this.callbacks.step?.();
+        }
 
+        drive.track += delta * 2;
+        drive.phase = phase;
+        
         const driver = this.drivers[this.state.driveNo];
 
         if (driver) {
@@ -425,6 +431,7 @@ export class DiskII {
 
             this.drivers[driveNumber]?.onDriveOff();
             this.callbacks.driveLight?.(driveNumber, false);
+            this.callbacks.motorOff?.();
         }, 1000);
     }
 
@@ -439,6 +446,7 @@ export class DiskII {
             const driveNumber = this.state.driveNo;
             this.drivers[driveNumber]?.onDriveOn();
             this.callbacks.driveLight?.(driveNumber, true);
+            this.callbacks.motorOn?.();
         }
     }
 
@@ -528,6 +536,7 @@ export class DiskII {
         }
         if (this.state.on) {
             this.callbacks.driveLight?.(this.state.driveNo, false);
+            this.callbacks.motorOff?.();
             this.drivers[this.state.driveNo]?.onDriveOff();
         }
 

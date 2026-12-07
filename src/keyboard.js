@@ -86,7 +86,7 @@ const keyAudioContext = new (
 let keySoundBuffer = null;
 const KEY_SOUND_START = 0.08;
 
-fetch(new URL('./tac.mp3', import.meta.url))
+fetch(new URL('./key-tac.mp3', import.meta.url))
     .then(response => {
         if (!response.ok) throw new Error('Audio file not found');
         return response.arrayBuffer();

@@ -6,6 +6,7 @@ import {Memory} from './src/memory.js';
 import {rom} from './src/rom.js';
 import {mountKeyboard} from './src/keyboard.js';
 import {DiskII} from './src/disk2.js';
+import {unlockDiskAudio,startMotor,stopMotor,playStep} from './src/disk-sound.js';
 
 mountKeyboard('#keyboard');
 
@@ -23,7 +24,16 @@ const disk2 = new DiskII(mem, bus, {
             drive.classList.toggle('active', on);
             drive.classList.toggle('on', on);
         }
-    }
+    },
+    motorOn: () => {
+        startMotor();
+    },
+    motorOff: () => stopMotor(),
+    step: () => {
+        if (!bootPlaying) {
+            playStep();
+        }
+    },
 });
 
 window.disk2=disk2;
@@ -54,12 +64,36 @@ window.resetEmu = () => {
 };
 
 let powered = false;
+let bootTrillPlayed = false;
+let bootAudio = new Audio(new URL('./src/disk-boot.mp3', import.meta.url));
+bootAudio.volume = 0.8;
+bootAudio.preload = 'auto';
+
+let bootPlaying = false;
 
 window.setPower = (on) => {
+    if (on) unlockDiskAudio();
+    if (on && !bootTrillPlayed) {
+        bootTrillPlayed = true;
+        bootPlaying = true;
+        bootAudio.currentTime = 0;
+        bootAudio.play().catch(() => {
+            bootPlaying = false;
+        });
+        bootAudio.onended = () => {
+            bootPlaying = false;
+        };
+        setTimeout(() => {
+            bootPlaying = false;
+        }, 900);
+    }
     video.showCursor=false;
     const wasPowered = powered;
     powered = on;
     if (!on) {
+        bootTrillPlayed = false;
+        stopMotor();
+        disk2.reset();
         mem.ram.fill(0, 0, 0xC000);
         bus.key = 0;
         cpuAccumulator = 0;
@@ -134,6 +168,7 @@ function connectDiskDrive(driveNumber)
 
     drive.addEventListener('click', () => {
         speaker.start();
+        unlockDiskAudio();
         fileInput.click();
     });
 
@@ -144,7 +179,6 @@ function connectDiskDrive(driveNumber)
         try {
             const image = new Uint8Array(await file.arrayBuffer());
             const info = disk2.mountDsk(driveNumber, image);
-
             disk2.installRom();
             drive.querySelector('.drive-text').textContent =
                 `DiskII drive ${driveNumber}: ${file.name}`;
