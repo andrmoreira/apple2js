@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apple2js-emu-v1';
+const CACHE_NAME = 'apple2js-emu-v2';
 const FILES = [
     './',
     './index.html',
@@ -13,7 +13,10 @@ const FILES = [
     './src/keyboard.js',
     './src/rom.js',
     './src/char-rom.js',
-    './src/tac.mp3',
+    './src/sounds/key-tac.mp3',
+    './src/sounds/disk-boot.mp3',
+    './src/sounds/disk-step.mp3',
+    './src/sounds/disk-motor.mp3',
     './submodules/cpu6502/cpu.js',
     './submodules/apple2shader/screenEmu.js',
     './textures/Shadow%20Mask%20Aperture.png',

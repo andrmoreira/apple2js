@@ -58,10 +58,10 @@ function ensureContext() {
         masterGain.connect(compressor);
         compressor.connect(audioCtx.destination);
 
-        loadBuffer(new URL('./disk-motor.mp3', import.meta.url)).then(buffer => {
+        loadBuffer(new URL('./sounds/disk-motor.mp3', import.meta.url)).then(buffer => {
             motorBuffer = buffer;
         });
-        loadBuffer(new URL('./disk-step.mp3', import.meta.url)).then(buffer => {
+        loadBuffer(new URL('./sounds/disk-step.mp3', import.meta.url)).then(buffer => {
             stepBuffer = buffer;
             trimStepBuffer();
         });

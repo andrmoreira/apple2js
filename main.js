@@ -65,33 +65,47 @@ window.resetEmu = () => {
 
 let powered = false;
 let bootTrillPlayed = false;
-let bootAudio = new Audio(new URL('./src/disk-boot.mp3', import.meta.url));
+let bootAudio = new Audio(new URL('./src/sounds/disk-boot.mp3', import.meta.url));
 bootAudio.volume = 0.8;
 bootAudio.preload = 'auto';
 
 let bootPlaying = false;
 
-window.setPower = (on) => {
-    if (on) unlockDiskAudio();
-    if (on && !bootTrillPlayed) {
-        bootTrillPlayed = true;
-        bootPlaying = true;
-        bootAudio.currentTime = 0;
-        bootAudio.play().catch(() => {
-            bootPlaying = false;
-        });
-        bootAudio.onended = () => {
-            bootPlaying = false;
-        };
-        setTimeout(() => {
-            bootPlaying = false;
-        }, 900);
+window.setPower = async (on) => {
+    if (on) {
+        try {
+            await speaker.start();
+        } catch(e) {}
+        const p = unlockDiskAudio();
+        if (p && typeof p.then === 'function') {
+            try {
+                await p;
+            } catch(e) {}
+        }
+        if (!bootTrillPlayed) {
+            bootPlaying = true;
+            bootAudio.currentTime = 0;
+            try {
+                await bootAudio.play();
+                bootTrillPlayed = true;
+            } catch(e) {
+                bootPlaying = false;
+            }
+            bootAudio.onended = () => {
+                bootPlaying = false;
+            };
+            setTimeout(() => {
+                bootPlaying = false;
+            }, 900);
+        }
     }
     video.showCursor=false;
     const wasPowered = powered;
     powered = on;
     if (!on) {
         bootTrillPlayed = false;
+        bootAudio.pause();
+        bootAudio.currentTime = 0;
         stopMotor();
         disk2.reset();
         mem.ram.fill(0, 0, 0xC000);
