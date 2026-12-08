@@ -10,7 +10,6 @@
 <body>
     <div class="case">
         <div class="lid">
-            <img src="img/favicon.png" alt="Apple ][" class="apple-badge">
             Apple ][ Js - Emulator
         </div>
         <div class="bezel">
@@ -18,15 +17,38 @@
             <canvas id="screen" width="560" height="384"></canvas>
         </div>
         <div class="lower">
+            <!-- DRIVE 1 -->
             <div class="drive" id="drive1">
-                <span class="drive-text">DiskII drive 1</span>
-            </div>
-            <input id="disk1-image" type="file" accept=".dsk,.do" hidden>
-            
+                <input id="disk1-image" type="file" accept=".dsk,.do" hidden>
+                <div class="drive-slot"></div>
+                <div class="drive-bottom">
+                    <div class="drive-label">
+                        <div class="in-use-row">
+                            <span class="in-use">IN USE</span>
+                            <span class="arrow">&gt;</span>
+                            <span class="led"></span>
+                        </div>
+                        <span class="drive-text">disk ][</span>
+                    </div>
+                    <img src="img/favicon.png" alt="Apple ][" class="drive-logo">
+                </div>
+            </div>  
+            <!-- DRIVE 2 -->
             <div class="drive" id="drive2">
-                <span class="drive-text">DiskII drive 2</span>
-            </div>            
-            <input id="disk2-image" type="file" accept=".dsk,.do" hidden>
+                <input id="disk2-image" type="file" accept=".dsk,.do" hidden>
+                <div class="drive-slot"></div>
+                <div class="drive-bottom">
+                    <div class="drive-label">
+                        <div class="in-use-row">
+                            <span class="in-use">IN USE</span>
+                            <span class="arrow">&gt;</span>
+                            <span class="led"></span>
+                        </div>
+                        <span class="drive-text">disk ][</span>
+                    </div>
+                    <img src="img/favicon.png" alt="Apple ][" class="drive-logo">
+                </div>
+            </div>
         </div>
         <div id="keyboard"></div>
     </div>

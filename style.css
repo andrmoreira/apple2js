@@ -66,10 +66,98 @@ html, body {
     display: none;
 }
 
-.drive.active,
-.drive.on {
-    border-color: #72e26c;
-    box-shadow: 0 0 8px rgba(114, 226, 108, 0.5);
+.lower {
+    display: flex;
+    gap: 12px;
+    margin: 12px 12px 0 12px;
+}
+
+.drive {
+    flex: 1;
+    max-width: 350px;
+    background: transparent;
+    border: none;
+    padding: 0;
+    box-sizing: border-box;
+    cursor: pointer;
+    margin: 0 auto;
+}
+
+.drive-slot {
+    width: 82%;
+    height: 10px;
+    background: #000000;
+    border: 2px solid #1a120a;
+    border-radius: 3px;
+    box-sizing: border-box;
+    margin: 0 auto;
+}
+
+.drive-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+    width: 82%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.drive-label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.in-use-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.in-use {
+    font-family: monospace, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    color: #1a120a;
+}
+
+.arrow {
+    font-size: 10px;
+    font-weight: bold;
+    color: #1a120a;
+}
+
+.led {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #4a0000;
+    border: 1px solid #1a0000;
+    display: inline-block;
+}
+
+.drive.active .led,
+.drive.on .led {
+    background: #ff0000;
+    border: 1px solid #7a0000;
+    box-shadow: 0 0 6px #ff0000, 0 0 10px #ff2222;
+}
+
+.drive-text {
+    font-family: monospace, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    color: #1a120a;
+    letter-spacing: 0.5px;
+}
+
+.drive-logo {
+    height: 22px;
+    width: auto;
+    display: block;
+    opacity: 0.9;
 }
 
 #keyboard {
