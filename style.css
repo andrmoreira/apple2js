@@ -18,6 +18,14 @@ body.ready {
     opacity: 1;
 }
 
+body.mono-mode #crt {
+    display: none;
+}
+
+body.mono-mode #screen {
+    display: block;
+}
+
 html, body {
     overscroll-behavior: none;
 }

@@ -13,7 +13,7 @@ mountKeyboard('#keyboard');
 const canvas = document.getElementById('screen');
 const mem = new Memory();
 const bus = new Bus(mem);
-const video = new Video(canvas, bus);
+const video = new Video(canvas, bus, {mode: 'color'});
 const speaker = new Speaker();
 const cpu = new CPU6502(mem);
 const disk2 = new DiskII(mem, bus, {
@@ -115,9 +115,14 @@ window.setPower = async (on) => {
         const ctx = canvas.getContext('2d');
         ctx.fillStyle = '#000';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        
-        if (sv && padCtx) {
+        if (!video.isMono && sv) {
             try {
+                if (!padCanvas) {
+                    padCanvas = document.createElement('canvas');
+                    padCanvas.width = 592;
+                    padCanvas.height = 416;
+                    padCtx = padCanvas.getContext('2d', { willReadFrequently: true, alpha: false });
+                }
                 padCtx.fillStyle = "#000";
                 padCtx.fillRect(0,0,592,416);
                 sv.image = new screenEmu.ImageInfo(padCtx.getImageData(0,0,592,416));
@@ -251,7 +256,7 @@ function frame() {
 }
 
 function shaderLoop(now) {
-    if (!powered) {
+    if (!powered || video.isMono) {
         requestAnimationFrame(shaderLoop);
         return;
     }
@@ -310,6 +315,21 @@ function shaderLoop(now) {
     requestAnimationFrame(shaderLoop);
 }
 
+function applyDisplayMode(mode) {
+    video.setMode(mode);
+
+    const crtCanvas = document.getElementById('crt');
+    const isMono = mode === 'mono';
+
+    canvas.style.display = isMono ? 'block' : 'none';
+    if (crtCanvas) {
+        crtCanvas.style.display = isMono ? 'none' : 'block';
+    }
+    video.render();
+}
+
+window.setDisplayMode = applyDisplayMode;
+
 async function init() {
     const crtCanvas = document.getElementById('crt');
 
@@ -334,6 +354,8 @@ async function init() {
     } catch (e) {
         sv = null;
     }
+
+    await applyDisplayMode(video.displayMode);
 
     lastCpuTime = performance.now();
     lastShaderTime = performance.now();

@@ -1,10 +1,11 @@
 import {CHAR_ROM_DATA} from './char-rom.js';
 
+const MONO_GREEN = "#33FF66";
 const YUV_WHITE = "rgb(255,128,128)";
 const YUV_BLACK = "#000";
 
 export class Video {
-    constructor(canvas, bus) {
+    constructor(canvas, bus, options = {}) {
         this.ctx = canvas.getContext("2d");
         this.bus=bus;
         this.mem=bus.mem;
@@ -15,12 +16,26 @@ export class Video {
         this.isGR=false;
         this.flashOn=true;
         this.showCursor=false;
+        this.displayMode = options.mode || 'color';
         setInterval(() => { this.flashOn = !this.flashOn; }, 250);
 
         this.ctx.fillStyle = "#000";
         this.ctx.fillRect(0, 0, 560, 384);
     }
-    
+
+    get fg() {
+        return this.displayMode === 'mono' ? MONO_GREEN : YUV_WHITE;
+    }
+
+    get isMono() {
+        return this.displayMode === 'mono';
+    }
+
+    setMode(mode) {
+        this.displayMode = mode;
+        this.render();
+    }
+   
     write(addr) {
         if (addr === 0xC050) this.text=false;
         if (addr === 0xC051) this.text=true;
@@ -108,7 +123,7 @@ export class Video {
                         let on = bitOn;
                         if (mode === "inverse") on = !bitOn;
                         if (!on) continue;
-                        this.ctx.fillStyle = "#FFF";
+                        this.ctx.fillStyle = this.fg;
                         this.ctx.fillRect(px + x * 2, py + y * 2, 2, 2);
                     }
                 }
@@ -119,7 +134,7 @@ export class Video {
         if (this.showCursor && this.flashOn) {
             const px = cursorX * 14;
             const py = cursorY * 16;
-            this.ctx.fillStyle = "#FFF";
+            this.ctx.fillStyle = this.fg;
             this.ctx.fillRect(px, py, 14, 15);
         }
     }
@@ -164,7 +179,7 @@ export class Video {
                 const py = (row - 20) * 16 + 320;
     
                 if (mode === "inverse") {
-                    this.ctx.fillStyle = YUV_WHITE;
+                    this.ctx.fillStyle = this.fg;
                     this.ctx.fillRect(px, py, 14, 16);
                 }
     
@@ -175,7 +190,7 @@ export class Video {
                         if (mode === "inverse") on = !bitOn;
                         if (!on) continue;
                         
-                        let color = YUV_WHITE;
+                        let color = this.fg;
                         if (mode === "inverse") color = YUV_BLACK;
     
                         this.ctx.fillStyle = color;
@@ -189,7 +204,7 @@ export class Video {
         if (this.showCursor && this.flashOn && cursorY >= 20) {
             const px = cursorX * 14;
             const py = (cursorY - 20) * 16 + 320;
-            this.ctx.fillStyle = YUV_WHITE;
+            this.ctx.fillStyle = this.fg;
             this.ctx.fillRect(px, py, 14, 15);
         }
     }
@@ -208,7 +223,7 @@ export class Video {
     
                 for (let bit=0; bit < 7; bit++) {
                     if (byte & (1 << bit)) {
-                        this.ctx.fillStyle = YUV_WHITE;
+                        this.ctx.fillStyle = this.fg;
                         this.ctx.fillRect(xByte * 14 + bit * 2 + phaseShift, y * 2, 2, 2);
                     }
                 }
@@ -240,7 +255,7 @@ export class Video {
 
     drawLoresBlock(px, py, colorIdx, phaseShift) {
         if (colorIdx === 0) return;
-        this.ctx.fillStyle = YUV_WHITE;
+        this.ctx.fillStyle = this.fg;
 
         for (let x=0; x < 14; x++) {
             const bit = (x + phaseShift) & 3;
