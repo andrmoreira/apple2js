@@ -340,8 +340,8 @@ function applyDisplayMode(mode) {
     canvas.style.display = 'none';
     if (crtCanvas) {
         crtCanvas.style.display = 'block';
-        crtCanvas.style.filter = isMono 
-            ? 'grayscale(1) sepia(1) hue-rotate(75deg) brightness(.75)'
+        crtCanvas.style.filter = isMono
+            ? 'grayscale(1) sepia(1) hue-rotate(105deg) saturate(2.2) brightness(0.6) contrast(1.2)'
             : '';
     }
 
