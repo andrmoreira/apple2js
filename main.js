@@ -328,7 +328,10 @@ function applyDisplayMode(mode) {
     video.render();
 }
 
-window.setDisplayMode = applyDisplayMode;
+window.setDisplayMode = (mode) => {
+    if (!powered) return;
+    applyDisplayMode(mode);
+};
 
 async function init() {
     const crtCanvas = document.getElementById('crt');
