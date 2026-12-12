@@ -115,7 +115,7 @@ window.setPower = async (on) => {
         const ctx = canvas.getContext('2d');
         ctx.fillStyle = '#000';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        if (!video.isMono && sv) {
+        if (sv) {
             try {
                 if (!padCanvas) {
                     padCanvas = document.createElement('canvas');
@@ -256,23 +256,39 @@ function frame() {
 }
 
 function shaderLoop(now) {
-    if (!powered || video.isMono) {
+    if (!powered) {
         requestAnimationFrame(shaderLoop);
         return;
     }
+
     if (sv) {
         const state = (video.text ? "T" : "G") + (video.hires ? "H" : "L") + (video.page || 1) + (video.mixed ? "M" : "");
         const stateChanged = state !== lastVideoState;
-        
+
         if (stateChanged) {
             lastVideoState = state;
-            const want = video.text ? "CANVAS_RGB" : "CANVAS_YUV";
-            if (want !== currentDecoder) {
-                currentDecoder = want;
-                displayConfig.videoDecoder = want;
-                sv.displayConfiguration = displayConfig;
-            }
         }
+
+        const want = video.isMono
+            ? "CANVAS_RGB"
+            : video.text ? "CANVAS_RGB" : "CANVAS_YUV";
+
+        if (want !== currentDecoder) {
+            currentDecoder = want;
+            displayConfig.videoDecoder = want;
+
+            if (video.isMono) {
+                displayConfig.displayShadowMaskLevel = 0;
+                displayConfig.displayScanlineLevel = 0;
+                displayConfig.displayPersistence = 0;
+            } else {
+                displayConfig.displayShadowMaskLevel = 0.05;
+                displayConfig.displayScanlineLevel = 0.05;
+            }
+
+            sv.displayConfiguration = displayConfig;
+        }
+
         const sinceLast = now - lastShaderTime;
         const shouldRender = stateChanged || sinceLast >= shaderIntervalMs;
         if (shouldRender) {
@@ -321,10 +337,36 @@ function applyDisplayMode(mode) {
     const crtCanvas = document.getElementById('crt');
     const isMono = mode === 'mono';
 
-    canvas.style.display = isMono ? 'block' : 'none';
+    canvas.style.display = 'none';
     if (crtCanvas) {
-        crtCanvas.style.display = isMono ? 'none' : 'block';
+        crtCanvas.style.display = 'block';
+        crtCanvas.style.filter = isMono 
+            ? 'grayscale(1) sepia(1) hue-rotate(75deg) brightness(.75)'
+            : '';
     }
+
+    currentDecoder = isMono
+        ? "CANVAS_RGB"
+        : video.text ? "CANVAS_RGB" : "CANVAS_YUV";
+
+    if (displayConfig) {
+        displayConfig.videoDecoder = currentDecoder;
+
+        if (isMono) {
+            displayConfig.displayShadowMaskLevel = 0;
+            displayConfig.displayScanlineLevel = 0;
+            displayConfig.displayPersistence = 0;
+        } else {
+            displayConfig.displayShadowMaskLevel = 0.05;
+            displayConfig.displayScanlineLevel = 0.05;
+        }
+
+        if (sv) {
+            sv.displayConfiguration = displayConfig;
+        }
+    }
+
+    lastVideoState = "";
     video.render();
 }
 
