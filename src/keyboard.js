@@ -143,7 +143,7 @@ function onKey(name, btn)
 
     if (name === 'POWER') {
         const isOff = document.body.classList.toggle('power-off');
-        btn.classList.toggle('kb-on', !isOff);
+        btn.classList.toggle('power-lit', !isOff);
         if (typeof window.setPower === 'function') {
             window.setPower(!isOff);
         }

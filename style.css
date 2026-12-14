@@ -369,6 +369,13 @@ html, body {
     align-items: center;
 }
 
+.kb-btn[data-kb="POWER"].power-lit {
+    background: #f6da7e;
+    color: #1a1a1a;
+    border-color: #b3a05e;
+    box-shadow: inset 0 0 6px rgba(255, 210, 80, 0.45), 0 0 5px rgba(255, 210, 80, 0.30);
+}
+
 #crt, #screen, #keyboard, .kb-btn {
     touch-action: none;
 }
