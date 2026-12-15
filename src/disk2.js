@@ -5,16 +5,21 @@
  * The MIT License (MIT)
  * Copyright (c) 2010-2021 Will Scullin and contributors
  */
+
+// Geometry of a standard 5.25" DOS 3.3 disk
 const SECTOR_BYTES=256;
 const SECTORS_PER_TRACK=16;
 const TRACK_BYTES=SECTOR_BYTES * SECTORS_PER_TRACK;
 const TRACK_COUNT=35;
 
+// Physical to logical sector mapping used by DOS 3.3.
 const DOS_SECTOR_ORDER = [
     0x0, 0x7, 0xE, 0x6, 0xD, 0x5, 0xC, 0x4,
     0xB, 0x3, 0xA, 0x2, 0x9, 0x1, 0x8, 0xF
 ];
-
+// 6-and-2 GCR translation table.
+// Maps 6-bit values to disk bytes with sufficient
+// flux transitions for reliable clock recovery.
 const GCR_62 = [
     0x96, 0x97, 0x9A, 0x9B, 0x9D, 0x9E, 0x9F, 0xA6,
     0xA7, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF, 0xB2, 0xB3,
@@ -26,7 +31,8 @@ const GCR_62 = [
     0xF7, 0xF9, 0xFA, 0xFB, 0xFC, 0xFD, 0xFE, 0xFF
 ];
 
-// Disk II boot ROM for 16-sector disks
+// Boot code executed when the controller is selected.
+// Loads track 0, sector 0 into $0800 and transfers control.
 const BOOT_ROM_16 = new Uint8Array([
     0xA2,0x20,0xA0,0x00,0xA2,0x03,0x86,0x3C,
     0x8A,0x0A,0x24,0x3C,0xF0,0x10,0x05,0x3C,
@@ -70,6 +76,7 @@ const PHASE_DELTA = [
     [1, -2, -1, 0]
 ];
 
+// Encodes a byte as two 4-and-4 nibbles for the address field.
 function fourXfour(value)
 {
     let high = value & 0xAA;
@@ -82,6 +89,8 @@ function fourXfour(value)
     return [high, low];
 }
 
+// Encodes a 256-byte sector into GCR nibbles,
+// including address field, data field and checksums.
 function encodeSector(volume, track, sector, data) {
     if (data.length !== SECTOR_BYTES) {
         throw new Error('A disk sector must contain exactly 256 bytes.');
@@ -389,6 +398,10 @@ export class DiskII {
         }
     }
 
+    // Activates a stepper phase.
+    // Movement depends on the previous phase, allowing
+    // half-track and quarter-track positioning.
+    // Ignored when the drive motor is off.
     setPhase(phase, on) {
         if (!this.state.on || !on) {
             return;
@@ -468,11 +481,15 @@ export class DiskII {
         }
     }
 
+    // Handles I/O accesses in the $C0E0-$C0EF range.
+    // 'off' is the low nibble of the address.
+    // Reads return the current data latch on even addresses.
     access(off, value) {
         const state = this.state;
         const isRead = value === undefined;
 
         switch (off & 0x0F) {
+            // 0x0-0x7: Stepper phases 0-3, on/off
             case 0x0:
             case 0x1:
             case 0x2:
@@ -483,19 +500,19 @@ export class DiskII {
             case 0x7:
                 this.setPhase((off >> 1) & 0x03, (off & 1) !== 0);
                 break;
-            case 0x8:
+            case 0x8:    // 0x8: Motor off (delayed)
                 this.setMotorOffDelayed();
                 break;
-            case 0x9:
+            case 0x9:    // 0x9: Motor on
                 this.setMotorOn();
                 break;
-            case 0xA:
+            case 0xA:    // 0xA: Select drive 1
                 this.selectDrive(1);
                 break;
-            case 0xB:
+            case 0xB:    // 0xB: Select drive 2
                 this.selectDrive(2);
                 break;
-            case 0xC: {
+            case 0xC: {  // 0xC: Q6 low, shift / read next nibble
                 state.q6 = false;
                 const driver = this.drivers[state.driveNo];
 
@@ -506,16 +523,16 @@ export class DiskII {
                 }
                 break;
             }
-            case 0xD: {
+            case 0xD: {  // 0xD: Q6 high, load / write
                 state.q6 = true;
                 const driver = this.drivers[state.driveNo];
                 driver?.onQ6High(isRead);
                 break;
             }
-            case 0xE:
+            case 0xE:    // 0xE: Q7 low, read mode
                 state.q7 = false;
                 break;
-            case 0xF:
+            case 0xF:    // 0xF: Q7 high, write mode
                 state.q7 = true;
                 break;
         }
