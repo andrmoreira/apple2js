@@ -57,7 +57,6 @@ html, body {
 }
 
 .bezel {
-    margin: 0 12px;
     padding: 12px;
     background: #000000;
     border: 6px inset #f0edd0;
