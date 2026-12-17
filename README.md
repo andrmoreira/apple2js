@@ -12,6 +12,7 @@ Supports `.dsk` and `.do` disk images
 - 16-sector DOS 3.3 `.dsk` and `.do` disk images
 - Monochrome and color display modes
 - Keyboard and audio support
+- Save states
 - Installable PWA
 
 ## License
