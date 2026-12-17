@@ -3,7 +3,8 @@ import {Video} from './src/video.js';
 import {Speaker} from './src/audio.js';
 import {CPU6502} from './submodules/cpu6502/cpu.js';
 import {Memory} from './src/memory.js';
-import {rom} from './src/rom.js';
+import {rom as romApple2} from './src/roms/apple2/rom.js';
+import {rom as romApple2Plus} from './src/roms/apple2plus/rom.js';
 import {mountKeyboard} from './src/keyboard.js';
 import {DiskII} from './src/disk2.js';
 import {
@@ -17,6 +18,9 @@ import {
     stopMotor,
     playStep} from './src/disk-sound.js';
 import {openSaveModal,setEmulatorForModal} from './src/savemodal.js';
+
+let currentModel = 'apple2';
+let rom = romApple2;
 
 mountKeyboard('#keyboard');
 
@@ -113,7 +117,7 @@ window.setPower = async (on) => {
                 console.warn('Disk audio unlock failed', e);
             }
         }
-        if (!bootTrillPlayed) {
+        if (!bootTrillPlayed && currentModel === 'apple2plus') {
             bootPlaying = true;
             bootAudio.currentTime = 0;
             try {
@@ -131,7 +135,7 @@ window.setPower = async (on) => {
             }, 900);
         }
     }
-    video.showCursor=false;
+    video.showCursor=(currentModel === 'apple2');
     const wasPowered = powered;
     powered = on;
     if (!on) {
@@ -260,6 +264,15 @@ function bootImage(buf)
     cpu.cpuInit();
     return true;
 }
+
+function setModel(model)
+{
+    currentModel = model;
+    rom = model === 'apple2' ? romApple2 : romApple2Plus;
+    window.setPower(false);
+    window.setPower(true);
+}
+window.setModel=setModel;
 
 function frame() {
     if (powered) {
