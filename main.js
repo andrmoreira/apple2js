@@ -102,12 +102,16 @@ window.setPower = async (on) => {
     if (on) {
         try {
             await speaker.start();
-        } catch(e) {}
+        } catch(e) {
+            console.warn('Audio start blocked', e);
+        }
         const p = unlockDiskAudio();
         if (p && typeof p.then === 'function') {
             try {
                 await p;
-            } catch(e) {}
+            } catch(e) {
+                console.warn('Disk audio unlock failed', e);
+            }
         }
         if (!bootTrillPlayed) {
             bootPlaying = true;
@@ -116,6 +120,7 @@ window.setPower = async (on) => {
                 await bootAudio.play();
                 bootTrillPlayed = true;
             } catch(e) {
+                console.warn('Boot audio blocked', e);
                 bootPlaying = false;
             }
             bootAudio.onended = () => {
@@ -154,7 +159,9 @@ window.setPower = async (on) => {
                 padCtx.fillRect(0,0,592,416);
                 sv.image = new screenEmu.ImageInfo(padCtx.getImageData(0,0,592,416));
                 sv.vsync();
-            } catch(e) {}
+            } catch(e) {
+                console.warn('Power-off cleanup failed', e);
+            }
         }
     } else {
         if (!wasPowered) {
@@ -228,7 +235,10 @@ function connectDiskDrive(driveNumber)
             disk2.installRom();
             drive.querySelector('.drive-text').textContent =
                 `DiskII drive ${driveNumber}: ${file.name}`;
-        } catch (error) {}
+        } catch (error) {
+            console.error('Disk mount failed', error);
+            alert('Failed to load disk image. Invalid or corrupted .dsk / .do file.');
+        }
 
         fileInput.value = '';
     });
@@ -269,6 +279,7 @@ function frame() {
             try {
                 stepCycles = cpu.cpuStep() || 1;
             } catch (e) {
+                console.error('CPU step failed, skipping', e);
                 stepCycles = 1;
             }
 
@@ -334,7 +345,9 @@ function shaderLoop(now) {
                 const imageData = padCtx.getImageData(0, 0, 592, 416);
                 sv.image = new screenEmu.ImageInfo(imageData);
                 sv.vsync();
-            } catch (e) {}
+            } catch (e) {
+                console.warn('Shader render failed', e);
+            }
             
             const dur = performance.now() - t0;
             shaderFrames++;
@@ -424,6 +437,7 @@ async function init() {
             sv = null;
         }
     } catch (e) {
+        console.warn('ScreenView init failed, fallback to canvas', e);
         sv = null;
     }
 
