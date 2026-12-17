@@ -69,6 +69,20 @@ window.loadState = (slot) => {
 setEmulatorForModal(emu);
 window.openSaveModal=openSaveModal;
 
+// Config
+function openConfigModal()
+{
+    document.getElementById('config-modal').hidden = false;
+}
+function closeConfigModal()
+{
+    document.getElementById('config-modal').hidden = true;
+}
+window.openConfigModal = openConfigModal;
+window.closeConfigModal = closeConfigModal;
+
+document.getElementById('config-close')?.addEventListener('click', closeConfigModal);
+
 let sv = null;
 let currentDecoder = "CANVAS_YUV";
 let padCanvas = null;

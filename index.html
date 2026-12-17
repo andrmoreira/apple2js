@@ -12,10 +12,7 @@
         <div class="lid">
             <div>Apple ][ Js - Emulator</div>
             <div>
-                <button onclick="setDisplayMode('mono')">MONO</button>
-                <button onclick="setDisplayMode('color')">COLOR</button>
-                <button onclick="openSaveModal('save')">SAVE</button>
-                <button onclick="openSaveModal('load')">LOAD</button>
+                <button onclick="openConfigModal()">CONFIG</button>
             </div>
         </div>
         <div class="bezel">
@@ -56,12 +53,9 @@
                 </div>
             </div>
         </div>
-        <div>
-            <button onclick="setModel('apple2')">Apple II (1977)</button>
-            <button onclick="setModel('apple2plus')">Apple ][+ (1979)</button>
-        </div>
         <div id="keyboard"></div>
     </div>
+    <!-- SAVE STATE -->
     <div id="save-modal" class="save-modal" hidden>
         <div class="save-box">
             <div id="save-title">SAVE</div>
@@ -69,6 +63,26 @@
             <button class="save-slot" data-slot="2"></button>
             <button class="save-slot" data-slot="3"></button>
             <button id="save-close">CLOSE</button>
+        </div>
+    </div>
+    <!-- CONFIG -->
+    <div id="config-modal" class="save-modal" hidden>
+        <div class="save-box">
+            <div id="save-title">CONFIG</div>
+    
+            <div>MODE</div>
+            <button onclick="closeConfigModal(); setDisplayMode('mono')">MONO</button>
+            <button onclick="closeConfigModal(); setDisplayMode('color')">COLOR</button>
+    
+            <div>TYPE</div>
+            <button onclick="closeConfigModal(); setModel('apple2')">Apple II (1977)</button>
+            <button onclick="closeConfigModal(); setModel('apple2plus')">Apple ][+ (1979)</button>
+    
+            <div>SAVE STATE</div>
+            <button onclick="closeConfigModal(); openSaveModal('save')">SAVE</button>
+            <button onclick="closeConfigModal(); openSaveModal('load')">LOAD</button>
+    
+            <button id="config-close">CLOSE</button>
         </div>
     </div>
     <footer>
