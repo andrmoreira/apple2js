@@ -281,4 +281,26 @@ export class Video {
     hiresOffset(y, xByte) {
         return ((y & 0x07) << 10) | ((y & 0x38) << 4) | ((y >> 6) * 40 + xByte);
     }
+
+    // Save State
+    getState() {
+        return {
+            text: this.text,
+            hires: this.hires,
+            mixed: this.mixed,
+            page: this.page,
+            displayMode: this.displayMode,
+            showCursor: this.showCursor
+        };
+    }
+
+    setState(s) {
+        this.text = s.text;
+        this.hires = s.hires;
+        this.mixed = s.mixed;
+        this.page = s.page;
+        this.displayMode = s.displayMode;
+        this.showCursor = s.showCursor;
+        this.isGR = !this.text && !this.hires;
+    }
 }

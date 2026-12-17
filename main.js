@@ -6,7 +6,17 @@ import {Memory} from './src/memory.js';
 import {rom} from './src/rom.js';
 import {mountKeyboard} from './src/keyboard.js';
 import {DiskII} from './src/disk2.js';
-import {unlockDiskAudio,startMotor,stopMotor,playStep} from './src/disk-sound.js';
+import {
+    createSave,
+    loadSave,
+    saveToSlot,
+    loadFromSlot} from './src/savestate.js';
+import {
+    unlockDiskAudio,
+    startMotor,
+    stopMotor,
+    playStep} from './src/disk-sound.js';
+import {openSaveModal,setEmulatorForModal} from './src/savemodal.js';
 
 mountKeyboard('#keyboard');
 
@@ -37,6 +47,23 @@ const disk2 = new DiskII(mem, bus, {
 });
 
 window.disk2=disk2;
+
+// Save State
+const emu = {
+    cpu,
+    mem,
+    bus,
+    video,
+    disk2
+};
+window.saveState = (slot) => {
+    saveToSlot(emu, slot);
+}
+window.loadState = (slot) => {
+    loadFromSlot(emu, slot);
+}
+setEmulatorForModal(emu);
+window.openSaveModal=openSaveModal;
 
 let sv = null;
 let currentDecoder = "CANVAS_YUV";

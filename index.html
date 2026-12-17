@@ -14,6 +14,8 @@
             <div>
                 <button onclick="setDisplayMode('mono')">MONO</button>
                 <button onclick="setDisplayMode('color')">COLOR</button>
+                <button onclick="openSaveModal('save')">SAVE</button>
+                <button onclick="openSaveModal('load')">LOAD</button>
             </div>
         </div>
         <div class="bezel">
@@ -55,6 +57,15 @@
             </div>
         </div>
         <div id="keyboard"></div>
+    </div>
+    <div id="save-modal" class="save-modal" hidden>
+        <div class="save-box">
+            <div id="save-title">SAVE</div>
+            <button class="save-slot" data-slot="1"></button>
+            <button class="save-slot" data-slot="2"></button>
+            <button class="save-slot" data-slot="3"></button>
+            <button id="save-close">CLOSE</button>
+        </div>
     </div>
     <footer>
         © 2026 Built by André Moreira

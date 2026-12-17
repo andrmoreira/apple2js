@@ -45,4 +45,14 @@ export class Bus {
             }
         }
     }
+    
+    getState() {
+        return {
+            key: this.key
+        };
+    }
+    
+    setState(s) {
+        this.key = s.key & 0xFF;
+    }
 }

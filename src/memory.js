@@ -54,4 +54,18 @@ export class Memory {
         }
         return offset;
     }
+    
+    getState() {
+        let s = '';
+        for (let i=0; i < this.ram.length; i += 0x8000) {
+            s += String.fromCharCode(...this.ram.subarray(i, i + 0x8000));
+        }
+        return {ram: btoa(s)};
+    }
+    setState(s) {
+        const bin = atob(s.ram);
+        for (let i=0; i<bin.length; i++) {
+            this.ram[i] = bin.charCodeAt(i);
+        }
+    }
 }

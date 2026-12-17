@@ -17,6 +17,8 @@ const FILES = [
     './src/sounds/disk-boot.mp3',
     './src/sounds/disk-step.mp3',
     './src/sounds/disk-motor.mp3',
+    './src/savestate.js',
+    './src/savemodal.js',
     './submodules/cpu6502/cpu.js',
     './submodules/apple2shader/screenEmu.js',
     './textures/Shadow%20Mask%20Aperture.png',

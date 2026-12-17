@@ -564,4 +564,85 @@ export class DiskII {
         this.state.latch=0;
         this.state.bus=0;
     }
+
+    // Save State
+    getState() {
+        const enc = (u8) => {
+            let s = '';
+            for (let i=0; i<u8.length; i += 0x8000) {
+                s += String.fromCharCode(
+                    ...u8.subarray(i, i + 0x8000)
+                );
+            }
+            return btoa(s);
+        };
+        const saveDisk = (d) => d ? {
+            format: d.format,
+            volume: d.volume,
+            readOnly: d.readOnly,
+            tracks: d.tracks.map(enc)
+        } : null;
+
+        return {
+            drives: JSON.parse(
+                JSON.stringify(this.drives)
+            ),
+            disks: {
+                1: saveDisk(this.disks[1]),
+                2: saveDisk(this.disks[2])
+            },
+            state: { ...this.state },
+            driver: {
+                1: this.drivers[1] ? {
+                    skip: this.drivers[1].skip,
+                    nibbleCount: this.drivers[1].nibbleCount
+                } : null,
+                2: this.drivers[2] ? {
+                    skip: this.drivers[2].skip,
+                    nibbleCount: this.drivers[2].nibbleCount
+                } : null,
+            }
+        };
+    }
+
+    setState(s) {
+        const dec = (b64) => {
+            const bin = atob(b64);
+            const out = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) {
+                out[i] = bin.charCodeAt(i);
+            }
+            return out;
+        };
+        const loadDisk = (sd) => sd ? {
+            format: sd.format,
+            volume: sd.volume,
+            readOnly: sd.readOnly,
+            tracks: sd.tracks.map(dec)
+        } : null;
+
+        this.drives = JSON.parse(
+            JSON.stringify(s.drives)
+        );
+        this.state = { ...s.state };
+        this.disks = {
+            1: loadDisk(s.disks[1]),
+            2: loadDisk(s.disks[2])
+        };
+        for (const n of [1, 2]) {
+            this.drivers[n] = this.disks[n]
+                ? new NibbleDiskDriver(
+                    n,
+                    this.drives[n],
+                    this.disks[n],
+                    this.state,
+                    this.callbacks.dirty
+                )
+                : null;
+            if (this.drivers[n] && s.driver[n]) {
+                this.drivers[n].skip = s.driver[n].skip;
+                this.drivers[n].nibbleCount = s.driver[n].nibbleCount;
+            }
+        }
+    }
 }
