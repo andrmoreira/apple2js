@@ -475,8 +475,8 @@ async function init() {
     frame();
     requestAnimationFrame(shaderLoop);
     
-    document.body.classList.add('power-off');
-    window.setPower(false);
+    //document.body.classList.add('power-off');
+    window.setPower(true);
 
     requestAnimationFrame(() => {
         requestAnimationFrame(() => {
