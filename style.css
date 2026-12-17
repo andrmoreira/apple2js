@@ -1,5 +1,5 @@
 body {
-    background: #c4c1a0;
+    background: #B5B09C;
     color: #000;
     margin: 0;
     padding: 24px 12px 20px;
@@ -169,7 +169,7 @@ html, body {
 }
 
 #keyboard {
-    background: #c4c1a0;
+    background: #B5B09C;
     border: 3px inset #f0edd0;
     border-radius: 10px;
     padding: 6px;
@@ -223,12 +223,12 @@ html, body {
     aspect-ratio: 1 / 1;
     min-width: 0;
     padding: 2px;
-    background: #4a3b2a;
+    background: #3A352F;
     color: #f5f3ec;
-    border-left: 5px solid #6b5a43;
-    border-top: 5px solid #6b5a43;
-    border-right: 5px solid #1a120a;
-    border-bottom: 7px solid #1a120a;
+    border-left: 5px solid #5A534B;
+    border-top: 5px solid #5A534B;
+    border-right: 5px solid #1C1916;
+    border-bottom: 7px solid #1C1916;
     border-radius: 3px;
     cursor: pointer;
     display: flex;
@@ -250,11 +250,11 @@ html, body {
 .kb-btn[data-kb="ESC"],
 .kb-btn[data-kb="REPT"],
 .kb-btn[data-kb="RETURN"] {
-    background: #4a3b2a;
-    border-left: 5px solid #6b5a43;
-    border-top: 5px solid #6b5a43;
-    border-right: 5px solid #1a120a;
-    border-bottom: 7px solid #1a120a;
+    background: #3A352F;
+    border-left: 5px solid #5A534B;
+    border-top: 5px solid #5A534B;
+    border-right: 5px solid #1C1916;
+    border-bottom: 7px solid #1C1916;
     border-radius: 3px;
     justify-content: center;
 }
@@ -300,11 +300,11 @@ html, body {
 
 .kb-btn:active,
 .kb-btn.kb-on {
-    background: #3a2d1f;
-    border-left: 5px solid #1a120a;
-    border-top: 5px solid #1a120a;
-    border-right: 5px solid #6b5a43;
-    border-bottom: 5px solid #6b5a43;
+    background: #2B2723;
+    border-left: 5px solid #1C1916;
+    border-top: 5px solid #1C1916;
+    border-right: 5px solid #5A534B;
+    border-bottom: 5px solid #5A534B;
     border-radius: 3px;
 }
 
@@ -342,11 +342,11 @@ html, body {
     aspect-ratio: 8 / 1;
     padding: 2px;
     display: flex;
-    background: #5a4a33;
-    border-left: 5px solid #7a6a50;
-    border-top: 5px solid #7a6a50;
-    border-right: 5px solid #1a120a;
-    border-bottom: 7px solid #1a120a;
+    background: #3A352F;
+    border-left: 5px solid #5A534B;
+    border-top: 5px solid #5A534B;
+    border-right: 5px solid #1C1916;
+    border-bottom: 7px solid #1C1916;
     border-radius: 3px;
     box-sizing: border-box;
 }
@@ -411,7 +411,7 @@ html, body {
 }
 
 .save-box {
-    background: #c4c1a0;
+    background: #B5B09C;
     padding: 20px;
     border-radius: 10px;
     min-width: 260px;
