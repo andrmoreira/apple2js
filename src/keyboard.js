@@ -139,7 +139,7 @@ function findPair(name)
 // Key handling
 function onKey(name, btn)
 {
-    playKeySound();
+    //playKeySound(); // TODO: add key sound mute button
 
     if (name === 'POWER') {
         const isOff = document.body.classList.toggle('power-off');
@@ -254,7 +254,7 @@ function buildKey(normal, shiftedLabel)
             repeatTimer = setInterval(() => {
                 if (lastKey !== null) {
                     send(lastKey);
-                    playKeySound();
+                    //playKeySound();
                 }
             }, 120);
         });
