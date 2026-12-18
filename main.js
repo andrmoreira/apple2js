@@ -4,6 +4,7 @@ import {Speaker} from './src/audio.js';
 import {CPU6502} from './submodules/cpu6502/cpu.js';
 import {Memory} from './src/memory.js';
 import {rom as romApple2} from './src/roms/apple2/rom.js';
+import {rom as romApple2a} from './src/roms/apple2a/rom.js';
 import {rom as romApple2Plus} from './src/roms/apple2plus/rom.js';
 import {mountKeyboard} from './src/keyboard.js';
 import {DiskII} from './src/disk2.js';
@@ -20,7 +21,18 @@ import {
 import {openSaveModal,setEmulatorForModal} from './src/savemodal.js';
 
 let currentModel = 'apple2';
-let rom = romApple2;
+try {
+    const savedModel = localStorage.getItem('apple2-model');
+    if (savedModel === 'apple2' ||
+            savedModel === 'apple2a' ||
+            savedModel === 'apple2plus') {
+        currentModel = savedModel;
+    }
+} catch(e) {}
+let rom = currentModel === 'apple2a' ?
+    romApple2a :
+    currentModel === 'apple2plus' ?
+    romApple2Plus : romApple2;
 
 mountKeyboard('#keyboard');
 
@@ -267,7 +279,9 @@ connectDiskDrive(2);
 
 function bootImage(buf)
 {
-    if (buf.length === 12288) {
+    if (buf.length === 8192) {
+        mem.loadRom(buf, 0xE000);
+    } else if (buf.length === 12288) {
         mem.loadRom(buf, 0xD000);
     } else if (buf.length === 16384) {
         mem.loadRom(buf, 0xC000);
@@ -282,7 +296,16 @@ function bootImage(buf)
 function setModel(model)
 {
     currentModel = model;
-    rom = model === 'apple2' ? romApple2 : romApple2Plus;
+    if (model === 'apple2a') {
+        rom = romApple2a;
+    } else if (model === 'apple2plus') {
+        rom = romApple2Plus;
+    } else {
+        rom = romApple2;
+    }
+    try {
+        localStorage.setItem('apple2-model', model);
+    } catch(e) {}
     window.setPower(false);
     window.setPower(true);
 }
@@ -439,6 +462,9 @@ function applyDisplayMode(mode) {
 
 window.setDisplayMode = (mode) => {
     if (!powered) return;
+    try {
+        localStorage.setItem('apple2-display', mode);
+    } catch(e) {}
     applyDisplayMode(mode);
 };
 
@@ -474,7 +500,13 @@ async function init() {
     lastShaderTime = performance.now();
     frame();
     requestAnimationFrame(shaderLoop);
-    
+
+    let savedDisplay = 'color';
+    try {
+        savedDisplay = localStorage.getItem('apple2-display') || 'color';
+    } catch(e) {}
+    await applyDisplayMode(savedDisplay);
+
     //document.body.classList.add('power-off');
     window.setPower(true);
 
