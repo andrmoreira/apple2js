@@ -17,7 +17,9 @@ export class Video {
         this.flashOn=true;
         this.showCursor=false;
         this.displayMode = options.mode || 'color';
-        setInterval(() => { this.flashOn = !this.flashOn; }, 250);
+        setInterval(() => {
+            this.flashOn = !this.flashOn;
+        }, 250);
 
         this.ctx.fillStyle = "#000";
         this.ctx.fillRect(0, 0, 560, 384);
@@ -117,9 +119,10 @@ export class Video {
     
                 // inverse background & 7x8 char cell
                 for (let y=0; y < 8; y++) {
-                    const rowBits = y < 7 ? glyph[y] : 0;
+                    const rowBits = glyph[y];
                     for (let x=0; x < 7; x++) {
-                        const bitOn = (x >= 1 && x <= 5) ? ((rowBits >> (5 - x)) & 1) : 0;
+                        const bitOn = (rowBits >> (6 - x)) & 1;
+
                         let on = bitOn;
                         if (mode === "inverse") on = !bitOn;
                         if (!on) continue;
@@ -183,9 +186,9 @@ export class Video {
                     this.ctx.fillRect(px, py, 14, 16);
                 }
     
-                for (let y=0; y < 7; y++) {
-                    for (let x=0; x < 5; x++) {
-                        const bitOn = (glyph[y] >> (4 - x)) & 1;
+                for (let y=0; y < 8; y++) {
+                    for (let x=0; x < 7; x++) {
+                        const bitOn = (glyph[y] >> (6 - x)) & 1;
                         let on = bitOn;
                         if (mode === "inverse") on = !bitOn;
                         if (!on) continue;
@@ -194,7 +197,7 @@ export class Video {
                         if (mode === "inverse") color = YUV_BLACK;
     
                         this.ctx.fillStyle = color;
-                        this.ctx.fillRect(px + x * 2 + 2, py + y * 2, 2, 2);
+                        this.ctx.fillRect(px + x * 2, py + y * 2, 2, 2);
                     }
                 }
             }
