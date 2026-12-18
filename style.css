@@ -49,11 +49,10 @@ html, body {
     font-weight: bold;
 }
 
-.apple-badge {
-    height: 20px;
-    width: auto;
-    flex-shrink: 0;
-    display: block;
+.lid button {
+    background: #000;
+    color: #fff;
+    padding: 5px;
 }
 
 .bezel {
@@ -88,7 +87,7 @@ html, body {
     padding: 0;
     box-sizing: border-box;
     cursor: pointer;
-    margin: 20px auto;
+    margin: 10px auto;
 }
 
 .drive-slot {
@@ -125,14 +124,14 @@ html, body {
 
 .in-use {
     font-family: monospace, sans-serif;
-    font-size: 10px;
+    font-size: 15px;
     font-weight: bold;
     letter-spacing: 0.5px;
     color: #1a120a;
 }
 
 .arrow {
-    font-size: 10px;
+    font-size: 15px;
     font-weight: bold;
     color: #1a120a;
 }
@@ -155,14 +154,14 @@ html, body {
 
 .drive-text {
     font-family: monospace, sans-serif;
-    font-size: 12px;
+    font-size: 15px;
     font-weight: bold;
     color: #1a120a;
     letter-spacing: 0.5px;
 }
 
 .drive-logo {
-    height: 30px;
+    height: 35px;
     width: auto;
     display: block;
     opacity: 0.9;
@@ -432,4 +431,10 @@ html, body {
     margin-bottom: 12px;
     font-weight: bold;
     text-transform: uppercase;
+}
+
+#save-close,
+#config-close {
+    background: #000;
+    color: #fff;
 }
