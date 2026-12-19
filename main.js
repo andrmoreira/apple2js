@@ -143,7 +143,8 @@ window.setPower = async (on) => {
                 console.warn('Disk audio unlock failed', e);
             }
         }
-        if (!bootTrillPlayed && currentModel === 'apple2plus') {
+        const autoBoot = currentModel !== 'apple2';
+        if (!bootTrillPlayed && autoBoot) {
             bootPlaying = true;
             bootAudio.currentTime = 0;
             try {
@@ -183,7 +184,10 @@ window.setPower = async (on) => {
                     padCanvas = document.createElement('canvas');
                     padCanvas.width = 592;
                     padCanvas.height = 416;
-                    padCtx = padCanvas.getContext('2d', { willReadFrequently: true, alpha: false });
+                    padCtx = padCanvas.getContext('2d', {
+                        willReadFrequently: true,
+                        alpha: false
+                    });
                 }
                 padCtx.fillStyle = "#000";
                 padCtx.fillRect(0,0,592,416);
