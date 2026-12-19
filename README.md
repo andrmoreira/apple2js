@@ -8,6 +8,7 @@ Supports `.dsk` and `.do` disk images
 ## Features
 
 - 6502 CPU emulation
+- Apple ][, Apple ][ Autostart and Apple ][+ ROMs
 - Disk II support with two drives
 - 16-sector DOS 3.3 `.dsk` and `.do` disk images
 - Monochrome and color display modes
