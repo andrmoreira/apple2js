@@ -281,4 +281,9 @@ export function mountKeyboard(container)
         root.appendChild(row);
     }
     sync();
+    
+    const powerBtn = root.querySelector('[data-kb="POWER"]');
+    if (powerBtn) {
+        powerBtn.classList.add('power-lit');
+    }
 }
