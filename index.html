@@ -78,10 +78,13 @@
             <button onclick="closeConfigModal(); setModel('apple2')">Apple II (1977)</button>
             <button onclick="closeConfigModal(); setModel('apple2a')">Apple II (1977) + Autostart</button>
             <button onclick="closeConfigModal(); setModel('apple2plus')">Apple ][+ (1979)</button>
-    
+            
             <div>SAVE STATE</div>
             <button onclick="closeConfigModal(); openSaveModal('save')">SAVE</button>
             <button onclick="closeConfigModal(); openSaveModal('load')">LOAD</button>
+
+            <div>SOUND</div>
+            <button id="mute-btn" onclick="toggleMute()">MUTE</button>
     
             <button id="config-close">CLOSE</button>
         </div>

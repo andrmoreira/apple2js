@@ -101,6 +101,10 @@ fetch(new URL('./sounds/key-tac.mp3', import.meta.url))
 
 function playKeySound()
 {
+    if (typeof window.isMuted === 'function' &&
+        window.isMuted()) {
+        return;
+    }
     if (!keySoundBuffer) return;
 
     const play = () => {
@@ -139,7 +143,7 @@ function findPair(name)
 // Key handling
 function onKey(name, btn)
 {
-    //playKeySound(); // TODO: add key sound mute button
+    playKeySound();
 
     if (name === 'POWER') {
         const isOff = document.body.classList.toggle('power-off');
@@ -254,7 +258,7 @@ function buildKey(normal, shiftedLabel)
             repeatTimer = setInterval(() => {
                 if (lastKey !== null) {
                     send(lastKey);
-                    //playKeySound();
+                    playKeySound();
                 }
             }, 120);
         });

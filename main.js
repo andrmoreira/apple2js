@@ -52,11 +52,13 @@ const disk2 = new DiskII(mem, bus, {
         }
     },
     motorOn: () => {
-        startMotor();
+        if (!muted) {
+            startMotor();
+        }
     },
     motorOff: () => stopMotor(),
     step: () => {
-        if (!bootPlaying) {
+        if (!bootPlaying && !muted) {
             playStep();
         }
     },
@@ -128,23 +130,49 @@ bootAudio.preload = 'auto';
 
 let bootPlaying = false;
 
+let muted = false;
+try {
+    muted = localStorage.getItem('apple2-muted') === '1';
+} catch(e) {}
+
+function syncMuteButton()
+{
+    const btn = document.getElementById('mute-btn');
+    if (btn) {
+        btn.textContent = muted ? 'UNMUTE' : 'MUTE';
+    }
+}
+window.toggleMute = () => {
+    muted = !muted;
+    try {
+        localStorage.setItem('apple2-muted', muted ? '1' : '0');
+    } catch(e) {}
+    bootAudio.volume = muted ? 0 : 0.8;
+    bootAudio.muted = muted;
+    syncMuteButton();
+    return muted;
+};
+window.isMuted = () => muted;
+
 window.setPower = async (on) => {
     if (on) {
-        try {
-            await speaker.start();
-        } catch(e) {
-            console.warn('Audio start blocked', e);
-        }
-        const p = unlockDiskAudio();
-        if (p && typeof p.then === 'function') {
+        if (!muted) {
             try {
-                await p;
+                await speaker.start();
             } catch(e) {
-                console.warn('Disk audio unlock failed', e);
+                console.warn('Audio start blocked', e);
+            }
+            const p = unlockDiskAudio();
+            if (p && typeof p.then === 'function') {
+                try {
+                    await p;
+                } catch(e) {
+                    console.warn('Disk audio unlock failed', e);
+                }
             }
         }
         const autoBoot = currentModel !== 'apple2';
-        if (!bootTrillPlayed && autoBoot) {
+        if (!bootTrillPlayed && autoBoot && !muted) {
             bootPlaying = true;
             bootAudio.currentTime = 0;
             try {
@@ -212,7 +240,11 @@ window.setPower = async (on) => {
 };
 
 // Audio ($C030)
-bus.hookIO(0xC030, 0xC030, () => speaker.toggle());
+bus.hookIO(0xC030, 0xC030, () => {
+    if (!muted) {
+        speaker.toggle();
+    }
+});
 
 // Video ($C050-$C057)
 bus.hookIO(0xC050, 0xC057, (addr) => {
@@ -221,7 +253,7 @@ bus.hookIO(0xC050, 0xC057, (addr) => {
 
 function pressEmuKey(code)
 {
-    speaker.start();
+    if (!muted) speaker.start();
     let c = typeof code === 'string' ? code.charCodeAt(0) : code;
     if (c === 8 || c === 127) c = 8;
     if (c === 13 || c === 10) c = 13;
@@ -243,8 +275,12 @@ window.addEventListener('keydown', (e) => {
     }
 });
 
-canvas.addEventListener('click', () => speaker.start());
-canvas.addEventListener('touchend', () => speaker.start());
+canvas.addEventListener('click', () => {
+    if (!muted) speaker.start();
+});
+canvas.addEventListener('touchend', () => {
+    if (!muted) speaker.start();
+});
 
 function connectDiskDrive(driveNumber)
 {
@@ -254,8 +290,10 @@ function connectDiskDrive(driveNumber)
     if (!drive || !fileInput) return;
 
     drive.addEventListener('click', () => {
-        speaker.start();
-        unlockDiskAudio();
+        if (!muted) {
+            speaker.start();
+            unlockDiskAudio();
+        }
         fileInput.click();
     });
 
@@ -473,6 +511,8 @@ window.setDisplayMode = (mode) => {
 };
 
 async function init() {
+    syncMuteButton();
+
     const crtCanvas = document.getElementById('crt');
 
     canvas.width = 560;
