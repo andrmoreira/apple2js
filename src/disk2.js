@@ -314,7 +314,13 @@ export class DiskII {
     }
 
     installRom() {
-        this.memory.ram.set(BOOT_ROM_16, 0xC600);
+        const prevRead = this.memory.slotRead;
+        this.memory.slotRead = (addr) => {
+            if (addr >= 0xC600 && addr <= 0xC6FF) {
+                return BOOT_ROM_16[addr - 0xC600];
+            }
+            return prevRead ? prevRead(addr) : 0x00;
+        };
     }
 
     mountDsk(driveNumber, source, volume = 0xFE) {

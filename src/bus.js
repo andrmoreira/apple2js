@@ -14,6 +14,7 @@ export class Bus {
     }
     
     read(addr) {
+        addr &= 0xFFFF;
         if (addr === 0xC000) {
             return this.key;
         }
@@ -31,7 +32,10 @@ export class Bus {
         if (addr >= 0xC000 && addr <= 0xC0FF) {
             return 0x00;
         }
-        return this.mem.ram[addr & 0xFFFF];
+        if (addr >= 0xC100 && addr <= 0xCFFF) {
+            return this.mem.slotRead ? this.mem.slotRead(addr) : 0x00;
+        }
+        return this.mem.readb(addr);
     }
     
     write(addr, val) {
