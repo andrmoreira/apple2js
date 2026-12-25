@@ -246,8 +246,8 @@ export class Video {
             for (let col=0; col < 40; col++) {
                 const addr = base + this.textOffset(row, col);
                 const val = this.readMem(addr);
-                const topColor = (val >> 4) & 0x0F;
-                const botColor = val & 0x0F;
+                const topColor = val & 0x0F;
+                const botColor = (val >> 4) & 0x0F;
                 const phaseShift = (col & 1) ? 2 : 0;
 
                 this.drawLoresBlock(col * 14, row * 16, topColor, phaseShift);
