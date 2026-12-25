@@ -1,4 +1,4 @@
-import {CHAR_ROM_DATA} from './char-rom.js';
+import {CHAR_ROM_DATA} from './chars/apple2-char.js';
 
 const MONO_GREEN = "#33FF66";
 const YUV_WHITE = "rgb(255,128,128)";
