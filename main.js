@@ -66,6 +66,22 @@ const disk2 = new DiskII(mem, bus, {
 
 window.disk2=disk2;
 
+// Download
+window.downloadDisk = (driveNumber = 1) => {
+    const bytes = disk2.exportDsk(driveNumber);
+    if (!bytes) {
+        alert('No disk in drive ' + driveNumber);
+        return;
+    }
+
+    const blob = new Blob([bytes], {type: 'application/octet-stream'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `drive${driveNumber}.dsk`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+};
+
 // Save State
 const emu = {
     cpu,

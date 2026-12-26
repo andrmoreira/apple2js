@@ -551,6 +551,55 @@ export class DiskII {
         state.bus = value & 0xFF;
         return undefined;
     }
+    
+    exportDsk(driveNumber) {
+        const disk = this.disks[driveNumber];
+        if (!disk) return null;
+    
+        const INV = new Int16Array(256).fill(-1);
+        GCR_62.forEach((v, i) => INV[v] = i);
+        const out = new Uint8Array(TRACK_COUNT * TRACK_BYTES);
+    
+        for (let t=0; t < TRACK_COUNT; t++) {
+            const trk = disk.tracks[t];
+            const at = i => trk[(i % trk.length + trk.length) % trk.length];
+    
+            for (let i=0; i < trk.length; i++) {
+                if (at(i) !== 0xD5 || at(i+1) !== 0xAA ||
+                    at(i+2) !== 0x96) {
+                    continue;
+                }
+                const dec44 = j => ((at(j) << 1) | 1) & at(j+1);
+                const sector = dec44(i + 7);
+                if (sector > 15) continue;
+    
+                let j=i + 11;
+                while (!(at(j) === 0xD5 && at(j+1) === 0xAA &&
+                    at(j+2) === 0xAD)) {
+                    j++;
+                }
+                j += 3;
+    
+                const nib = new Uint8Array(0x156);
+                let last = 0;
+                for (let k=0; k < 0x156; k++) {
+                    last ^= INV[at(j + k)];
+                    nib[k] = last;
+                }
+    
+                const dosSector = DOS_SECTOR_ORDER[sector];
+                const base = (t * SECTORS_PER_TRACK + dosSector) * SECTOR_BYTES;
+                for (let b=0; b < 256; b++) {
+                    const lowNib = nib[b % 86];
+                    const shift = b < 86 ? 0 : b < 172 ?2:4;
+                    const low2 = (((lowNib >> shift) & 1) << 1) |
+                                 ((lowNib >> (shift + 1)) & 1);
+                    out[base + b] = (nib[0x56 + b] << 2) | low2;
+                }
+            }
+        }
+        return out;
+    }
 
     reset() {
         if (this.offTimeout !== null) {
