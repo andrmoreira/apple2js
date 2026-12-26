@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apple2js-emu-v3';
+const CACHE_NAME = 'apple2js-emu-v4';
 const FILES = [
     './',
     './index.html',
