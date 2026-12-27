@@ -336,10 +336,10 @@ html, body {
 }
 
 .kb-space {
-    flex: 0 0 57.1428%;
+    flex: 0 0 58%;
     min-width: 0;
-    width: 57.1428%;
-    margin-left: 10.7%;
+    width: 58%;
+    margin-left: 10.875%;
     margin-right: auto;
     height: auto;
     aspect-ratio: 8 / 1;
