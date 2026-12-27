@@ -220,8 +220,8 @@ html, body {
 }
 
 .kb-btn {
-    flex: 0 0 7.1428%;
-    width: 7.1428%;
+    flex: 0 0 7.25%;
+    width: 7.25%;
     height: auto;
     aspect-ratio: 1 / 1;
     min-width: 0;
