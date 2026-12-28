@@ -170,6 +170,11 @@ window.toggleMute = () => {
 };
 window.isMuted = () => muted;
 
+window.askPowerCycle = () => {
+    return !powered ||
+        confirm("Power cycle the Apple II?");
+};
+
 window.setPower = async (on) => {
     if (on) {
         if (!muted) {
@@ -253,6 +258,11 @@ window.setPower = async (on) => {
             window.resetEmu();
         }
     }
+};
+
+window.restart = async () => {
+    await window.setPower(false);
+    await window.setPower(true);
 };
 
 // Audio ($C030)
@@ -351,8 +361,9 @@ function bootImage(buf)
     return true;
 }
 
-function setModel(model)
+async function setModel(model)
 {
+    if (!window.askPowerCycle()) return
     currentModel = model;
     if (model === 'apple2a') {
         rom = romApple2a;
@@ -364,8 +375,7 @@ function setModel(model)
     try {
         localStorage.setItem('apple2-model', model);
     } catch(e) {}
-    window.setPower(false);
-    window.setPower(true);
+    await window.restart();
 }
 window.setModel=setModel;
 

@@ -146,10 +146,8 @@ function onKey(name, btn)
     playKeySound();
 
     if (name === 'POWER') {
-        const isOff = document.body.classList.toggle('power-off');
-        btn.classList.toggle('power-lit', !isOff);
-        if (typeof window.setPower === 'function') {
-            window.setPower(!isOff);
+        if (window.askPowerCycle()) {
+            window.restart();
         }
         return;
     }
@@ -285,9 +283,4 @@ export function mountKeyboard(container)
         root.appendChild(row);
     }
     sync();
-    
-    const powerBtn = root.querySelector('[data-kb="POWER"]');
-    if (powerBtn) {
-        powerBtn.classList.add('power-lit');
-    }
 }
