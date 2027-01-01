@@ -151,6 +151,10 @@ try {
     muted = localStorage.getItem('apple2-muted') === '1';
 } catch(e) {}
 
+bootAudio.volume = muted ? 0 : 0.8;
+bootAudio.muted = muted;
+speaker.setMuted(muted);
+
 function syncMuteButton()
 {
     const btn = document.getElementById('mute-btn');
@@ -165,6 +169,8 @@ window.toggleMute = () => {
     } catch(e) {}
     bootAudio.volume = muted ? 0 : 0.8;
     bootAudio.muted = muted;
+    speaker.setMuted(muted);
+    if (!muted) speaker.start();
     syncMuteButton();
     return muted;
 };
@@ -267,9 +273,7 @@ window.restart = async () => {
 
 // Audio ($C030)
 bus.hookIO(0xC030, 0xC030, () => {
-    if (!muted) {
-        speaker.toggle();
-    }
+    speaker.toggle();
 });
 
 // Video ($C050-$C057)
